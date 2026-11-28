@@ -2,22 +2,26 @@
 
 ## Rutas del Navegador (React Router)
 Configuradas en `src/app/router/AppRoutes.tsx`:
+- `/` y `*`: Redirección canónica hacia `/home`.
 - `/login`: Página de inicio de sesión pública.
 - `/registro`: Página de creación de cuenta pública.
-- `/home`: Catálogo principal de productos (búsqueda, filtros, modo compacto y clásico).
-- `/comparativos`: Página de análisis comparativo de precios por producto.
-- `/mis-listas`: Sección de gestión de listas de compra (protegida con `ProtectedRoute`).
-- `/mis-listas/:id`: Detalle de lista y optimización de circuito de compra (protegida).
+- `/home`: Catálogo principal de productos (búsqueda, filtros, modo compacto y clásico, y panel lateral "Mi lista").
+- `/mis-listas`: Layout unificado de gestión de listas (`ListsLayout`, protegida con `ProtectedRoute`).
+  - `/mis-listas`: Listado de todas las listas del usuario (`MyListsPage`).
+  - `/mis-listas/:id`: Detalle de una lista específica, gestión de ítems y botón de optimización (`ListDetailPage`).
+  - `/mis-listas/:id/optimizacion`: Hoja de ruta interactiva del circuito de compra optimizado multitienda (`OptimizationResultsPage`).
 - `/admin`: Panel principal de administración (protegida con `AdminRoute`, rol `ROLE_ADMIN`).
 - `/admin/usuarios`: Gestión de usuarios y roles del sistema (protegida).
 - `/admin/catalogo`: Monitoreo y control del catálogo de productos y scrapers (protegida).
+
+*(Nota: el archivo `src/features/products/pages/ComparativosPage.tsx` se conserva en el árbol como componente heredado, aunque `/comparativos` no está expuesto en `AppRoutes.tsx`).*
 
 ## Consumo de API (Axios)
 La configuración base desacoplada se encuentra en `src/shared/api/axios.ts` (con re-export compatible en `src/api/axios.ts`).
 Cuenta con inyección dinámica de token y logout mediante `setApiAuthHandlers` para desacoplar Axios del store de Zustand y prevenir dependencias circulares.
 
 ### URL Base
-`http://localhost:8081/api/v1` (o según variable de entorno `VITE_API_URL`)
+`http://localhost:8080/api/v1` (configurada directamente en `src/shared/api/axios.ts`).
 
 ### Cabeceras (Headers)
 - `Content-Type: application/json`
@@ -48,6 +52,9 @@ Cuenta con inyección dinámica de token y logout mediante `setApiAuthHandlers` 
 - `DELETE /listas/{id}/items/{itemId}`: Eliminar un ítem de la lista.
 - `GET /listas/{id}/circuito-optimo`: Cálculo del circuito óptimo de compra multitienda.
 
+#### Sucursales Geolocalizadas (`src/features/lists/api/sucursalApi.ts`)
+- `GET /sucursales`: Catálogo público de sucursales físicas con coordenadas (`latitud`, `longitud`, `direccion`, `ciudad`) para el cálculo de cercanía y trazado del recorrido en el mapa interactivo. Soporta filtro opcional `?supermercadoId={id}`.
+
 #### Administración (`src/features/admin/api/adminApi.ts`)
 - `GET /usuarios`: Listado de usuarios.
 - `GET /usuarios/roles`: Listado de roles disponibles.
@@ -55,6 +62,7 @@ Cuenta con inyección dinámica de token y logout mediante `setApiAuthHandlers` 
 - `POST /usuarios/asignar/roles`: Asignación de rol a una cuenta.
 - `PATCH /usuarios/{id}/estado`: Habilitación o inhabilitación de una cuenta.
 - `DELETE /usuarios/{id}`: Eliminación permanente de una cuenta, incluidos sus roles, listas de compra e ítems. Requiere rol administrador y no permite eliminar la cuenta autenticada.
+- `DELETE /productos/bulk`: Eliminación masiva de productos maestros mediante arreglo de IDs.
 - Gestión del catálogo y scraper mediante `/categorias`, `/productos`, `/productos-tienda`, `/supermercados` y `/criterios-busqueda`; las acciones de escritura y eliminación están protegidas para administradores.
 
 ## Estado Global (Zustand)

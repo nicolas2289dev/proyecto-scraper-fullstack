@@ -4,7 +4,7 @@
 - POST /api/v1/auth/login
   - Descripción: Permite a un usuario autenticarse en el sistema.
   - Request: LoginRequestDto { email, password }
-  - Response: LoginResponseDto { token, email, roles }
+  - Response: ApiResponse<LoginResponseDto> { token, email, roles }
   - Controlador: AuthController
   - Seguridad: público (permitAll)
 
@@ -65,7 +65,7 @@
   - Request: CategoriaDto { nombre }
   - Response: ApiResponse<CategoriaDto>
   - Controlador: CategoriaController
-  - Seguridad: requiere JWT
+  - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
 - GET /api/v1/categorias
   - Descripción: Obtiene una lista de todas las categorías de productos.
   - Response: ApiResponse<List<CategoriaDto>>
@@ -81,12 +81,12 @@
   - Request: CategoriaDto { nombre }
   - Response: ApiResponse<CategoriaDto>
   - Controlador: CategoriaController
-  - Seguridad: requiere JWT
+  - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
 - DELETE /api/v1/categorias/{id}
   - Descripción: Elimina una categoría por su ID.
   - Response: ApiResponse<Void>
   - Controlador: CategoriaController
-  - Seguridad: requiere JWT
+  - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
 
 ### Productos (Maestro)
 - POST /api/v1/productos
@@ -102,8 +102,8 @@
   - Controlador: ProductoController
   - Seguridad: público (permitAll)
 - GET /api/v1/productos/busqueda
-  - Descripción: Busca productos por nombre o marca y devuelve los resultados combinados con su último precio y supermercado.
-  - Query Params: q (término de búsqueda), supermercadoId (opcional), marca (opcional), page, size, sort
+  - Descripción: Busca productos por nombre, marca o categoría y devuelve los resultados combinados con su último precio y ofertas de supermercados.
+  - Query Params: q (término de búsqueda), supermercadoId (opcional), marca (opcional), categoriaId (opcional), page, size, sort
   - Response: ApiResponse<Page<ProductoBusquedaDto>>
   - Seguridad: público (permitAll)
 - GET /api/v1/productos/busqueda/marcas
@@ -125,6 +125,13 @@
   - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
 - DELETE /api/v1/productos/{id}
   - Descripción: Elimina un producto maestro por su ID.
+  - Response: ApiResponse<Void>
+  - Controlador: ProductoController
+  - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
+
+- DELETE /api/v1/productos/bulk
+  - Descripción: Elimina de forma masiva una lista de productos maestros por sus IDs.
+  - Request: List<Long> (arreglo de IDs)
   - Response: ApiResponse<Void>
   - Controlador: ProductoController
   - Seguridad: requiere JWT con ROLE_ADMIN o ROLE_ADMINISTRADOR
@@ -164,6 +171,14 @@
   - Response: ApiResponse<Void>
   - Controlador: SupermercadoController
   - Seguridad: requiere JWT
+
+### Sucursales (Geolocalización)
+- GET /api/v1/sucursales
+  - Descripción: Obtiene el listado de sucursales físicas geolocalizadas (nombre, dirección, ciudad, latitud y longitud), con filtro opcional por supermercado.
+  - Query Params: supermercadoId (opcional)
+  - Response: ApiResponse<List<SucursalDto>>
+  - Controlador: SucursalController
+  - Seguridad: público (permitAll)
 
 ### Mapeo de Productos (ProductoTienda)
 - POST /api/v1/productos-tienda

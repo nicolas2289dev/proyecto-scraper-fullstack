@@ -8,18 +8,20 @@ Este documento detalla el contrato de integración de la API REST del Backend (S
 
 | Método | Endpoint | Seguridad | Propósito |
 | :--- | :--- | :--- | :--- |
-| **POST** | `/api/v1/auth/login` | Público | Autenticación del Scraper y obtención del token JWT. |
-| **GET** | `/api/v1/productos-tienda` | Privado (`ROLE_ADMIN`) | [Legacy] Obtención de URLs de supermercados mapeados a raspar. |
-| **POST** | `/api/v1/precios` | Privado (`ROLE_ADMIN`) | [Legacy] Almacenamiento histórico de series de precios recolectados. |
-| **GET** | `/api/v1/extractor/targets` | Privado (`ROLE_ADMIN`) | [v2.0] Obtención de targets de descubrimiento (supermercado × keyword). |
-| **POST** | `/api/v1/extractor/ingesta-masiva` | Privado (`ROLE_ADMIN`) | [v2.0] Ingesta masiva de productos descubiertos en la grilla de búsqueda. |
-| **GET** | `/api/v1/productos/busqueda` | Público | [v2.3] **Solo referencia** — Buscador de productos con precios para el frontend. No es consumido por el scraper. |
+| **POST** | `/api/v1/auth/login` | Público | Autenticación del Scraper y obtención del token JWT (`ApiResponse`). |
+| **GET** | `/api/v1/productos-tienda` | Privado (JWT) | [Fase 1] Obtención de mapeos producto-supermercado a refrescar. |
+| **PUT** | `/api/v1/productos-tienda/{id}` | Privado (`ROLE_ADMIN`) | [Fase 1] Actualización de `urlEspecifica` descubierta por primera vez. |
+| **POST** | `/api/v1/precios` | Privado (JWT) | [Fase 1] Registro individual de precios con marca temporal ISO 8601 UTC. |
+| **GET** | `/api/v1/extractor/targets` | Privado (`ROLE_ADMIN`) | [Fase 2] Obtención de targets de descubrimiento (supermercado × keyword). |
+| **POST** | `/api/v1/extractor/ingesta-masiva` | Privado (`ROLE_ADMIN`) | [Fase 2] Ingesta masiva de productos descubiertos en la grilla de búsqueda. |
+| **POST** | `/api/v1/extractor/reiniciar-catalogo` | Privado (`ROLE_ADMIN`) | Purga controlada del catálogo maestro para re-ingestas limpias (administración). |
+| **GET** | `/api/v1/productos/busqueda` | Público | **Solo referencia** — Buscador paginado de productos con precios y filtros para el frontend. |
 
 ---
 
 ## 1. Autenticación de Cliente (Login)
 
-Flujo inicial público para que el bot de scraping se identifique y capture sus credenciales temporales.
+Flujo inicial público para que el bot de scraping se identifique y capture su token JWT temporal.
 
 *   **Ruta**: `/api/v1/auth/login`
 *   **Método**: `POST`
@@ -29,20 +31,24 @@ Flujo inicial público para que el bot de scraping se identifique y capture sus 
 ### Cuerpo de la Petición (JSON)
 ```json
 {
-  "email": "admin_scraper@tesis.com",
+  "email": "admin.scraper.tesis@gmail.com",
   "password": "password_seguro"
 }
 ```
 
 ### Respuesta Exitosa (HTTP 200 OK)
-Retorna la información básica del usuario y el token de acceso JWT.
+Retorna la respuesta envuelta en `ApiResponse<LoginResponseDto>` con el token de acceso JWT dentro de `data.token`.
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbl9zY3JhcGVyQHRlc2lzLmNvbSIsImlhdCI6MTc4MTk4NTc4NiwiZXhwIjoxNzgxOTg5Mzg2LCJyb2xlcyI6WyJST0xFX0FETUlOIl19.signature_sample_string...",
-  "email": "admin_scraper@tesis.com",
-  "roles": [
-    "ROLE_ADMIN"
-  ]
+  "status": 200,
+  "message": "Login exitoso",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "email": "admin.scraper.tesis@gmail.com",
+    "roles": [
+      "ROLE_ADMIN"
+    ]
+  }
 }
 ```
 
@@ -71,40 +77,40 @@ Consulta la base de datos de mapeos para saber qué URLs visitar y bajo qué ide
 *   *Vacío (No requiere payload de entrada)*.
 
 ### Respuesta Exitosa (HTTP 200 OK)
-Devuelve un arreglo JSON conteniendo los mapeos producto-supermercado. El scraper debe iterar secuencialmente sobre la lista.
+Devuelve un `ApiResponse<List<ProductoTiendaDto>>` con los mapeos producto-supermercado existentes (`ApiClient` extrae el arreglo desde `data`).
 ```json
-[
-  {
-    "id": 101,
-    "producto": {
-      "id": 10,
-      "nombre": "Aceite de Oliva Extra Virgen 1L",
-      "marca": "Deleyda"
+{
+  "status": 200,
+  "message": null,
+  "data": [
+    {
+      "id": 101,
+      "productoId": 10,
+      "productoNombre": "Picadillo De Carne",
+      "productoMarca": "Swift",
+      "supermercadoId": 1,
+      "supermercadoNombre": "Comodín en Casa",
+      "supermercadoUrlBase": "https://www.comodinencasa.com.ar",
+      "urlEspecifica": "https://www.comodinencasa.com.ar/picadillo-swift-de-carne-x-90-gr/p",
+      "codigoExterno": null,
+      "urlImagen": "https://www.comodinencasa.com.ar/images/picadillo.jpg"
     },
-    "tienda": {
-      "id": 1,
-      "nombre": "Jumbo Portal Ñuñoa",
-      "cadena": "Jumbo"
-    },
-    "urlEspecifica": "https://www.jumbo.cl/aceite-oliva-deleyda-1-lt/p"
-  },
-  {
-    "id": 102,
-    "producto": {
-      "id": 10,
-      "nombre": "Aceite de Oliva Extra Virgen 1L",
-      "marca": "Deleyda"
-    },
-    "tienda": {
-      "id": 2,
-      "nombre": "Lider Irarrázaval",
-      "cadena": "Lider"
-    },
-    "urlEspecifica": "https://www.lider.cl/supermercado/product/sku/1102928"
-  }
-]
+    {
+      "id": 102,
+      "productoId": 10,
+      "productoNombre": "Picadillo De Carne",
+      "productoMarca": "Swift",
+      "supermercadoId": 2,
+      "supermercadoNombre": "Vea",
+      "supermercadoUrlBase": "https://www.vea.com.ar",
+      "urlEspecifica": "https://www.vea.com.ar/picadillo-de-carne-swift-90-gr/p",
+      "codigoExterno": null,
+      "urlImagen": "https://www.vea.com.ar/arquivos/ids/picadillo.jpg"
+    }
+  ]
+}
 ```
-*(Nota académica: El scraper solo necesita parsear obligatoriamente `id` y `urlEspecifica` para cumplir su cometido).*
+*(Nota: Cuando `urlEspecifica` viene nulo o vacío, el scraper resuelve la URL en la tienda y la persiste mediante `PUT /api/v1/productos-tienda/{id}`).*
 
 ### Respuestas de Error
 *   **HTTP 401 Unauthorized**: El token provisto ha expirado o es sintácticamente inválido. El scraper intentará renovarlo de inmediato en segundo plano.
@@ -136,14 +142,21 @@ Registra los resultados limpios del raspado en la base de datos temporal del bac
 ```
 
 ### Respuesta Exitosa (HTTP 201 Created)
-Confirma la correcta persistencia del dato en la serie histórica.
+Confirma la correcta persistencia del dato en la serie histórica envuelto en `ApiResponse<HistorialPrecioDto>`.
 ```json
 {
-  "id": 500021,
-  "productoTiendaId": 101,
-  "precio": 8990.00,
-  "fechaRecoleccion": "2026-05-27T00:48:56Z",
-  "creadoEn": "2026-05-27T00:49:02Z"
+  "status": 201,
+  "message": "Precio registrado",
+  "data": {
+    "id": 500021,
+    "productoTiendaId": 101,
+    "productoId": 10,
+    "productoNombre": "Picadillo De Carne",
+    "supermercadoId": 1,
+    "supermercadoNombre": "Comodín en Casa",
+    "precio": 8990.00,
+    "fechaRecoleccion": "2026-05-27T00:48:56"
+  }
 }
 ```
 
@@ -203,30 +216,38 @@ Envía todos los productos extraídos de la grilla de resultados para que el bac
     *   `Authorization: Bearer <token_jwt_capturado>`
     *   `Content-Type: application/json`
 
-### Cuerpo de la Petición (JSON Array)
+### Cuerpo de la Petición (JSON Array de `ItemIngestaDto`)
 ```json
 [
   {
-    "textoCrudoTienda": "Fideos Spaghetti Lucchetti x 500 gramos",
-    "urlEspecifica": "https://www.comodinencasa.com.ar/fideos-lucchetti/p",
-    "urlImagen": "https://www.comodinencasa.com.ar/images/products/fideos-lucchetti.jpg",
-    "precioActual": 1250.50,
+    "textoCrudoTienda": "Picadillo Swift De Carne x 90 Gr",
+    "urlEspecifica": "https://www.comodinencasa.com.ar/picadillo-swift-de-carne-x-90-gr/p",
+    "urlImagen": "https://www.comodinencasa.com.ar/images/picadillo.jpg",
+    "precioActual": 1291.69,
     "disponibilidad": true,
     "supermercadoId": 1,
-    "palabraClaveBuscada": "fideo"
+    "palabraClaveBuscada": "picadillo",
+    "ean": "7790360720115",
+    "marcaTienda": "Swift",
+    "pesoValor": 90.0,
+    "pesoUnidad": "g"
   },
   {
-    "textoCrudoTienda": "Fideo Spaghetti Luchetti 500g",
-    "urlEspecifica": "https://www.otrosupermercado.com.ar/fideo-luchetti/p",
-    "urlImagen": "https://www.otrosupermercado.com.ar/images/fideo-luchetti.jpg",
-    "precioActual": 1189.00,
+    "textoCrudoTienda": "Picadillo De Carne Swift 90 Gr",
+    "urlEspecifica": "https://www.vea.com.ar/picadillo-de-carne-swift-90-gr/p",
+    "urlImagen": "https://www.vea.com.ar/arquivos/ids/picadillo.jpg",
+    "precioActual": 1295.00,
     "disponibilidad": true,
-    "supermercadoId": 2,
-    "palabraClaveBuscada": "fideo"
+    "supermercadoId": 3,
+    "palabraClaveBuscada": "picadillo",
+    "ean": "7790360720115",
+    "marcaTienda": "SWIFT",
+    "pesoValor": 90.0,
+    "pesoUnidad": "g"
   }
 ]
 ```
-*(Nota: el backend detectará que ambos ítems corresponden al mismo producto maestro mediante Jaro-Winkler ≥ 0.92 y los unificará bajo el mismo `producto_id`. El campo `urlImagen` es opcional y se asocia a cada mapeo ProductoTienda.)*
+*(Nota: el backend unifica en cascada por `ean`, `clave_normalizada` o similitud Jaro-Winkler ≥ 0.92; los campos `urlImagen`, `ean`, `marcaTienda`, `pesoValor` y `pesoUnidad` son opcionales).*
 
 ### Respuesta Exitosa (HTTP 200 OK)
 ```json
@@ -252,9 +273,9 @@ Envía todos los productos extraídos de la grilla de resultados para que el bac
 
 ## Referencia: Endpoints de Consumo del Frontend (No usados por el Scraper)
 
-Estos endpoints son generados por el backend a partir de los datos recolectados por el scraper, pero son consumidos directamente por la aplicación frontend (React/móvil). Se documentan aquí como referencia de la arquitectura completa.
+Estos endpoints son generados por el backend a partir de los datos recolectados por el scraper, pero son consumidos directamente por la aplicación frontend (React). Se documentan aquí como referencia de la arquitectura completa.
 
-### GET /api/v1/productos/busqueda [v2.3]
+### GET /api/v1/productos/busqueda
 
 Permite al usuario final buscar productos y ver sus precios comparativos en tiempo real, cruzando el catálogo maestro con el último precio registrado por supermercado.
 
@@ -263,8 +284,11 @@ Permite al usuario final buscar productos y ver sus precios comparativos en tiem
 *   **Seguridad**: Público (`permitAll` — no requiere JWT)
 *   **Query Params**:
     *   `q` (opcional): Término de búsqueda por nombre genérico o marca del producto. Si se omite, devuelve todos.
+    *   `supermercadoId` (opcional): Filtra ofertas por supermercado.
+    *   `marca` (opcional): Filtra por marca comercial.
+    *   `categoriaId` (opcional): Filtra por categoría del producto.
     *   `page` (opcional, default `0`): Número de página.
-    *   `size` (opcional, default `10`): Resultados por página.
+    *   `size` (opcional, default `12`): Resultados por página.
     *   `sort` (opcional): Campo y dirección de ordenamiento.
 
 ### Respuesta Exitosa (HTTP 200 OK)

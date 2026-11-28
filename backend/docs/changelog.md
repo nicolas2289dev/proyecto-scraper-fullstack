@@ -1,6 +1,28 @@
 # Historial de tareas ejecutadas
 
-## [v2.6] - Eliminación Administrativa de Usuarios
+## [v2.8] - Modelo de Sucursales Geolocalizadas y Endpoint Público
+- **Entidad `Sucursal` y Persistencia (`sucursales`):**
+  - Creado el modelo JPA `Sucursal` asociado a `Supermercado` con campos `nombreSucursal`, `direccion`, `ciudad`, `latitud` y `longitud`.
+  - Implementados `SucursalDto`, `SucursalRepository` (con `JOIN FETCH` para evitar N+1), `SucursalService` y `SucursalServiceImpl`.
+- **Endpoint REST y Seguridad:**
+  - Creado `SucursalController` con el endpoint público `GET /api/v1/sucursales` (soporta filtro opcional `?supermercadoId=`).
+  - Habilitado acceso público (`permitAll`) en `SecurityConfig`.
+- **Seed de Sucursales de Jujuy (`DataInitializer`):**
+  - Precarga automática idempotente de las sucursales reales geolocalizadas de Comodín, Día y Vea en San Salvador de Jujuy, Palpalá y Perico.
+- **Tests Unitarios:**
+  - Añadido `SucursalServiceImplTest` validando la consulta general y filtrada por supermercado.
+
+## [v2.7] - Enriquecimiento de DTOs de Ítems de Lista con Metadatos e Imagen
+- **Ampliación de `ItemListaDto` e `ItemListaConPrecioDto`:**
+  - Se agregaron los campos `varianteEspecifica` (String), `pesoValor` (BigDecimal), `pesoUnidad` (String) y `urlImagen` (String).
+  - Los constructores preexistentes se mantuvieron con sobrecargas para garantizar retrocompatibilidad total.
+- **Resolución de Imagen Multitienda en Servicios:**
+  - Actualizado `ItemListaServiceImpl` y `ListaCompraServiceImpl` para extraer variante y presentación desde la entidad `Producto`.
+  - Inyección de `ProductoTiendaRepository` para consultar la imagen asociada al par `(productoId, supermercadoId)` con fallback automático a cualquier tienda con imagen disponible.
+- **Tests Unitarios:**
+  - Actualizado `ListaCompraServiceImplTest` para validar los 4 nuevos campos en el mapeo de ítems con precio.
+
+## [v2.6.1] - Eliminación Administrativa de Usuarios
 - **Endpoints y seguridad:**
   - Añadido `DELETE /api/v1/usuarios/{id}`, protegido para los roles `ADMIN` y `ADMINISTRADOR`.
   - Se impide que el administrador autenticado elimine su propia cuenta; el backend responde HTTP 409 Conflict.
@@ -9,6 +31,15 @@
   - La operación se ejecuta en una transacción y elimina los roles asociados, los ítems de las listas de compra, las listas del usuario y finalmente la cuenta.
 - **Panel de administración:**
   - Incorporado el botón de eliminación con confirmación explícita y advertencia de los datos asociados que se eliminarán.
+
+## [v2.6] - Soporte de Filtro por Categoría en Búsqueda y Optimización de Catálogo
+- **Filtro por Categoría en Catálogo (`GET /api/v1/productos/busqueda`):**
+  - Añadido el query param opcional `categoriaId` (Long) en el endpoint de búsqueda combinada con precios.
+  - Actualizado `ProductoService` y `ProductoServiceImpl` para propagar el filtro de categoría hacia la capa de persistencia.
+  - Modificada la consulta en `ProductoRepository` / `HistorialPrecioRepository` para condicionar por `p.categoria.id = :categoriaId` cuando se provee el parámetro.
+  - Actualizado `ProductoController.buscar` (`GET /api/v1/productos`) para soportar `categoriaId`.
+- **Compatibilidad y Tests:**
+  - Actualizados los tests unitarios y de integración (`ProductoServiceBuscarConPreciosTest`) verificando el comportamiento con y sin filtro de categoría.
 
 ## [v2.5] - Unificación de Catálogo Maestro y Normalización Robusta
 - **Unificación Multitienda:**
@@ -197,4 +228,4 @@
 - Opción de uso de Supabase como base de datos (sslmode=require) mediante variables de entorno.
 
 ## Validación
-- Compilaciones Maven tras cada cambio relevante (sin tests).
+- Etapa inicial validada mediante compilaciones Maven; ampliada posteriormente con batería automatizada de 39 pruebas en JUnit 5, Mockito y Spring MockMvc (`mvn test`).

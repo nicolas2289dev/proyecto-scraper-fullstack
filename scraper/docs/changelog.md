@@ -2,6 +2,15 @@
 
 Historial de control de cambios del desarrollo del scraper. Organizado de forma cronológica e incremental por sprints de trabajo académico.
 
+## [2.2.1] - Cobertura Unitaria para Parsers HTML/DOM
+### Añadido:
+*   **`tests/test_dom_scrapers.py` (`DomScrapersParseTest`)**:
+    *   Añadidas `4` pruebas unitarias sin red sobre `ComodinEncasaScraper`, `DiaScraper` y `VeaScraper`.
+    *   Validan la extracción de precios (`lowPrice`) y disponibilidad (`InStock` / `OutOfStock`) desde bloques JSON-LD, la activación de selectores CSS de respaldo ante ausencia de JSON-LD y el manejo defensivo frente a HTML vacío.
+    *   Eleva la batería unitaria del módulo Python a **22 pruebas automatizadas** (`test_normalizers.py`: 8, `test_dom_scrapers.py`: 4, `test_vtex_api.py`: 10).
+
+---
+
 ## [2.2.0] - 2026-10-11
 
 ### Añadido: Integración con API de Catálogo VTEX, Extracción de EAN y Marca Estructurada

@@ -30,23 +30,27 @@ frontend/src/
 │   │   ├── types/        # auth.types.ts
 │   │   └── index.ts
 │   ├── lists/            # Listas de compra y optimizador multitienda
-│   │   ├── api/          # listaApi.ts
-│   │   ├── pages/        # MyListsPage.tsx, ListDetailPage.tsx
-│   │   ├── styles/       # myLists.css, listDetail.css
+│   │   ├── api/          # listaApi.ts, sucursalApi.ts
+│   │   ├── components/   # ListsSidebar, OptimizePurchaseButton, OptimizationHeroBanner, ShoppingCircuitView, ShoppingCircuitChecklist, ShoppingCircuitSummary, ShoppingCircuitMapModal, ShoppingCircuitRouteCard, etc.
+│   │   ├── hooks/        # useShoppingCircuitProgress.ts, useShoppingRoute.ts (Ruteo OSRM y geolocalización)
+│   │   ├── layouts/      # ListsLayout.tsx (Shell unificado con drawer móvil < 1024px)
+│   │   ├── pages/        # MyListsPage.tsx, ListDetailPage.tsx, OptimizationResultsPage.tsx
+│   │   ├── styles/       # myLists.css, listDetail.css, listsSidebar.css, optimizationResults.css
 │   │   ├── types/        # lists.types.ts
+│   │   ├── utils/        # geoUtils.ts (Haversine, OSRM router, Nominatim Jujuy geocoder)
 │   │   └── index.ts
 │   ├── navigation/       # Barra de navegación global
 │   │   ├── components/   # Navbar.tsx
 │   │   ├── styles/       # navbar.css
 │   │   └── index.ts
 │   └── products/         # Catálogo de productos, filtros, vistas y comparativas
-│       ├── api/          # productoApi.ts, supermercadoApi.ts
-│       ├── components/   # ProductCard, ProductCatalogGrid, ProductFilters, Modales
-│       ├── hooks/        # useProductCatalog.ts, useAddToList.ts (Lógica de estado desacoplada)
-│       ├── pages/        # HomePage.tsx (Thin View Orchestrator), ComparativosPage.tsx
-│       ├── styles/       # products.css, comparativos.css
+│       ├── api/          # productoApi.ts, supermercadoApi.ts, categoriaApi.ts
+│       ├── components/   # ProductCard, ProductCatalogGrid, ProductFilters, LiveShoppingListSidebar, HeroBanner, Modales, filters/*
+│       ├── hooks/        # useProductCatalog.ts, useAddToList.ts, useLiveShoppingList.ts (Lógica de estado desacoplada)
+│       ├── pages/        # HomePage.tsx (Thin View Orchestrator), ComparativosPage.tsx (heredada, sin ruta activa)
+│       ├── styles/       # products.css, comparativos.css, live-shopping-list.css, hero-banner.css, product-filters.css
 │       ├── types/        # products.types.ts
-│       ├── utils/        # formatters.ts
+│       ├── utils/        # formatters.ts, supermarketLogos.ts
 │       └── index.ts
 │
 ├── shared/               # Código reutilizable y transversal
@@ -81,7 +85,7 @@ frontend/src/
 
 3. **Inyección de Dependencias en API (Axios)**:
    - `src/shared/api/axios.ts` no importa directamente `authStore` para evitar referencias circulares durante la inicialización de módulos.
-   - En su lugar, utiliza `setApiAuthHandlers({ getToken, onUnauthorized })` registrado desde `App.tsx` para suministrar el token dinámico y la acción de logout.
+   - En su lugar, utiliza `setApiAuthHandlers(getToken, onLogout)` registrado desde `src/features/auth/store/authStore.ts` para suministrar el token dinámico y la acción de logout.
 
 4. **Path Alias `@/*`**:
    - Se utiliza `@/` mapeado a `src/` (configurado en `tsconfig.json` y `vite.config.ts`) para evitar rutas relativas frágiles como `../../../../shared`.

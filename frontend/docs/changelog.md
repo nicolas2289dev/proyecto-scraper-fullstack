@@ -1,5 +1,78 @@
 # Changelog Frontend
 
+## [v3.8] - Mapa Interactivo del Circuito de Compra en Tiempo Real (Geolocalización, Sucursales y Ruteo OSRM)
+- **Mapa Interactivo en Modal (`src/features/lists/components/ShoppingCircuitMapModal.tsx`):**
+  - Integración de `Leaflet` y `react-leaflet` con tiles oscuros (*CartoDB Dark Matter*) alineados a la estética *obsidian* del proyecto.
+  - **Ubicación en tiempo real (`navigator.geolocation`):** Detección automática y seguimiento reactivo de la posición actual del usuario mediante un marcador pulsante celeste con anclaje geométrico preciso (`iconAnchor: [17, 39]`) conectado directamente al inicio de la polilínea vial.
+  - **Fallback de Origen Manual:** Buscador de calles y direcciones en Jujuy integrado con *Nominatim OpenStreetMap* y selección directa haciendo clic sobre cualquier punto del mapa cuando los permisos de ubicación están denegados o se desea simular otro punto de partida.
+  - **Algoritmo de Vecino Más Cercano Eslabonado (*Chained Greedy Nearest Neighbor*):** Selección automática de la sucursal física más próxima al usuario como **Parada 1**, y cálculo de la **Parada 2** tomando como referencia la ubicación de la Parada 1 (sin regreso a casa).
+  - **Trazado Vial Real con OSRM:** Dibujo de polilínea neón (`#00e699`) sobre las calles reales consumiendo la API pública de *Open Source Routing Machine*, con modo de transporte predeterminado **A pie** (`walking`), selector dinámico a **En auto** (`driving`) y fallback geodésico automático.
+  - **Navegación Externa Multi-Parada:** Botón de apertura directa en Google Maps con origen, paradas intermedias (`waypoints`) y destino final ordenados.
+  - **Optimización de Viewport y Ergonomía Visual:** Altura contenida a `min(92vh, 830px)` con cabecera y controles fijos, evitando barras de desplazamiento en la página general. Marcadores sin popups molestos en clics accidentales.
+- **Nuevos Módulos Geoespaciales (`src/features/lists/`):**
+  - `api/sucursalApi.ts`: Cliente Axios para `GET /api/v1/sucursales` con catálogo de respaldo resiliente de las sucursales de Jujuy.
+  - `utils/geoUtils.ts`: Fórmula de Haversine, resolución eslabonada de paradas, cliente OSRM y geocodificador Nominatim.
+  - `hooks/useShoppingRoute.ts`: Hook reactivo que sincroniza las métricas reales de distancia (`km`), duración (`min`) y secuencia óptima de sucursales tanto en el modal como en `ShoppingCircuitHeroBanner`, `ShoppingCircuitRouteCard`, `OptimizationHeroBanner` y `ShoppingCircuitSummary`.
+- **Refinamiento de Consistencia UI/UX del Circuito (`listDetail.css` y componentes):**
+  - **Alineación de Logos en Checklist:** Grid CSS estricto de 6 columnas (`grid-template-columns: 24px 44px minmax(110px, 1fr) 170px 95px 135px;`) asegurando simetría horizontal milimétrica entre las insignias de Comodín, Día y Vea.
+  - **Tarjeta Informativa de Estrategia (`ShoppingCircuitRouteCard.tsx`):** Removidos eventos de clic y hovers interactivos redundantes; reconvertida en panel puramente informativo que detalla los pilares del algoritmo (*Ruta Eslabonada*, *Ahorro Combinado* y *Precios Verificados*).
+  - **Coherencia de Métricas de Distancia:** Clarificación explícita de distancias: el Hero Banner presenta la distancia total acumulada del recorrido, mientras que el Resumen de Compra desglosa tramo a tramo la distancia relativa al punto anterior.
+
+## [v3.7] - Layout Unificado de Navegación de Listas & Botón de Optimización Dinámico
+- **Nuevo Sidebar de Navegación `ListsSidebar` (`src/features/lists/components/ListsSidebar.tsx`):**
+  - Panel lateral de 260px (`sticky`) con estética obsidian idéntica a `ProductFilters`.
+  - **Cabecera "Panel de Listas":** Con contador interactivo de cantidad total de listas creadas por el usuario.
+  - **Navegación contextual:** Enlaces directos a *"Mis Listas"* (`/mis-listas`) y *"Mi Lista Actual"* (`/mis-listas/:id` contextual a la lista activa o fallback a favorita).
+  - **Atajo condicional «Circuito de Compra»:** Enlace dinámico con icono `<Sparkles />` que solo existe y se renderiza en el DOM cuando el usuario se encuentra navegando en la ruta de optimización (`/mis-listas/:id/optimizacion`). Se oculta automáticamente en las demás vistas.
+  - **Sección «Mis Listas Favoritas»:** Listado exclusivo de listas marcadas como favoritas (`favorita === true`), con icono de estrella dorada, badge de cantidad de ítems y estado visual activo sincronizado.
+  - Sincronización reactiva en tiempo real mediante escucha de eventos `ahorraya:list-updated`.
+- **Nuevo Shell Layout `ListsLayout` (`src/features/lists/layouts/ListsLayout.tsx`):**
+  - Layout unificado de dos columnas (Sidebar 260px + Columna principal fluida) que envuelve mediante `<Outlet />` a `/mis-listas`, `/mis-listas/:id` y `/mis-listas/:id/optimizacion`.
+  - **Drawer móvil y tablet (< 1024px):** Botón flotante inferior (FAB) para abrir el panel en modal deslizante con backdrop traslúcido y cierre automático al navegar.
+- **Nuevo Componente `OptimizePurchaseButton` (`src/features/lists/components/OptimizePurchaseButton.tsx`):**
+  - Botón de llamado a la acción (CTA) con animación perimetral de haz de luz rotativo (*comet stream / conic-gradient* de 3.6s) y resplandor difuso ambiental (*ambient glow*).
+  - Estados accesibles (WCAG): `aria-busy`, spinner de carga durante el cálculo y deshabilitación reactiva cuando la lista no posee ítems.
+- **Página Dedicada de Resultados `OptimizationResultsPage` (`src/features/lists/pages/OptimizationResultsPage.tsx`):**
+  - Desacoplamiento de la vista de optimización en la ruta `/mis-listas/:id/optimizacion` con su propia hoja de estilos `optimizationResults.css`.
+- **Consistencia y Limpieza de Interfaz:**
+  - Actualización del hero banner en `OptimizationHeroBanner.tsx` con título dinámico *"Circuito de Compra: [Nombre de la lista]"* (o fallback *"Circuito de Compra"*).
+  - Retiro del botón redundante "Volver a mis listas" de `ListDetailPage.tsx`, delegando la navegación al sidebar global.
+
+## [v3.6] - Circuito de Compra Interactivo (CU-06: Hoja de Ruta de Compra Premium)
+- **Rediseño Completo de Alta Fidelidad (seccion-optimizacion.png):**
+  - **ShoppingCircuitTopStepper.tsx:** Tracker superior de 3 pasos en horizontal con badges circulares brillantes en verde neón (#00e699 con glow), iconos temáticos (ShoppingCart, Store, CheckCircle2) y líneas conectoras iluminadas.
+  - **ShoppingCircuitHeroBanner.tsx:** Tarjeta cabecera verde esmeralda con checkmark circular brillante, título dinámico (*Parada única en X* o *Recorrido en N paradas*), badge píldora (*Mejor opción* / *Mayor ahorro*), subtítulo y chip interactivo de ubicación/distancia con icono MapPin y chevron.
+  - **ShoppingCircuitChecklist.tsx:** Lista de compras con checkboxes táctiles custom en verde neón, miniaturas reales de producto con fallback elegante, nombres con tachado visual, logos oficiales y badges circulares de supermercado (Día, Vea, Comodín, Jumbo), subtotales destacados y botón interactivo dual de acción (*En el carrito ✓* vs *Agregar al carrito*). Incluye mini barra de progreso y tip inferior de ahorro con bombilla amarilla (Lightbulb).
+  - **ShoppingCircuitSummary.tsx (Card 1):** Tarjeta lateral *Resumen de tu compra* con icono de gráfico de barras, conteo de productos, precio total estimado en tipografía gigante verde neón ($ XX.XXX), caja interior destacada de ahorro con icono Tag y badge píldora de porcentaje (-XX%), y botón principal CTA *Ver recorrido en mapa*.
+  - **ShoppingCircuitRouteCard.tsx (Card 2):** Tarjeta lateral *Tu recorrido* con miniatura SVG de mapa nocturno, trazado de ruta punteada en verde neón con pines emisores, cantidad de paradas y cálculo de tiempo estimado.
+  - **ShoppingCircuitTipsCard.tsx (Card 3):** Tarjeta lateral *Consejos para ahorrar* con bombilla amarilla y lista de tips prácticos con checkmarks verdes.
+  - **ShoppingCircuitMapModal.tsx:** Modal interactivo con efecto glassmorphism que se despliega al presionar *Ver recorrido en mapa*, mostrando la hoja de ruta con enlace directo a Google Maps para cada sucursal.
+  - **SupermarketBadge.tsx:** Componente modular para renderizar el logo circular oficial de cualquier cadena (incluyendo Jumbo con insignia verde y texto característico).
+- **Nuevo Custom Hook useShoppingCircuitProgress (src/features/lists/hooks/):**
+  - Manejo desacoplado del estado de productos tachados con persistencia en sessionStorage, manteniendo el progreso ante recargas del navegador.
+- **Refactorización de ListDetailPage.tsx:**
+  - Reducción de código y enlace de listItems con ShoppingCircuitView para resolución de imágenes de productos.
+- **Estilos Desacoplados de Alta Fidelidad (src/features/lists/styles/listDetail.css):**
+  - Paleta obsidian oscuro (#070d19, #0b1322), acentos neon mint (#00e699), micro-interacciones hover y soporte responsivo en grid de 2 columnas.
+
+## [v3.5] - Panel Lateral "Mi lista" en Vivo (LiveShoppingListSidebar) & Layout de 3 Columnas
+- **Nuevo Componente `LiveShoppingListSidebar` (`src/features/products/components/LiveShoppingListSidebar.tsx`):**
+  - Panel lateral interactivo en tiempo real para visualizar y gestionar la lista de compras activa directamente desde el catálogo.
+  - **Límite de visualización de 3 productos:** Muestra hasta los primeros 3 productos agregados para mantener una composición limpia y equilibrada.
+  - **Indicador de productos restantes:** Si la lista contiene más de 3 productos, se renderiza un botón/indicador `+N productos más` que permite navegar directamente a la lista completa.
+  - Tarjetas de ítem compactas con miniatura (42px), variante y peso/presentación, logo oficial del supermercado, subtotal estimado, stepper interactivo de cantidad `[- 1 +]` y botón de eliminación.
+  - Resumen de total estimado y botón principal CTA "Ver mi lista" hacia `/mis-listas/:id` (detalle con optimizador multitienda) o apertura de login para invitados.
+  - **Drawer móvil y tablet (`<= 1280px`):** En resoluciones medianas y móviles, el panel se oculta del flujo y se activa mediante un botón flotante (FAB) inferior derecho que despliega un Drawer lateral deslizable con backdrop traslúcido.
+- **Nuevo Custom Hook `useLiveShoppingList` (`src/features/products/hooks/useLiveShoppingList.ts`):**
+  - Carga reactiva de la lista de compras activa (`favorita` o primera disponible del usuario).
+  - Mutaciones optimistas de incremento, decremento y eliminación de ítems con recálculo instantáneo de subtotales y total estimado.
+  - Sincronización en tiempo real desacoplada mediante el evento del DOM `ahorraya:list-updated`, actualizando simultáneamente el panel lateral, el modal `useAddToList` y el badge contador en `Navbar.tsx`.
+- **Estilos Desacoplados y Modo Oscuro (`src/features/products/styles/live-shopping-list.css`):**
+  - Adaptación estética completa para Modo Claro y Modo Oscuro (`[data-theme='dark']` / `.dark`) con micro-interacciones hover y scrollbar personalizada.
+- **Layout de 3 Columnas en Catálogo (`HomePage.tsx` y `products.css`):**
+  - Ampliación del ancho máximo de `.home-content` a `1840px` para dar soporte holgado a 3 columnas en resoluciones `> 1280px`: Sidebar de Filtros (260px), Grilla central con 4 cards por fila y Columna de Lista (250px sticky).
+  - Optimización de escala de las imágenes de producto (`165px` de altura, `84%` de escala interna) para una visualización más armónica de las tarjetas.
+
 ## [v3.4] - Hero Banner Superior de Ofertas & Ahorro
 - **Nuevo Componente HeroBanner (`src/features/products/components/HeroBanner.tsx`):**
   - Incorporado en la cabecera de la columna principal del catálogo (`.catalog-main-column`), alineado armónicamente con el sidebar de filtros.
