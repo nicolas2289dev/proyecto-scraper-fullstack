@@ -70,7 +70,7 @@ class ProductoServiceBuscarConPreciosTest {
     @Test
     void buscarConPrecios_debeUnificarEnUnSoloProductoMaestroConMultiplesTiendas() {
         Page<Producto> productosPage = new PageImpl<>(List.of(productoMaestro), PageRequest.of(0, 12), 1);
-        when(productoRepository.buscarProductosMaestrosPorDefecto(isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(productoRepository.buscarProductosMaestrosPorDefecto(isNull(), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(productosPage);
 
         List<ProductoTiendaOfertaDto> ofertas = List.of(
@@ -80,7 +80,7 @@ class ProductoServiceBuscarConPreciosTest {
         );
         when(historialPrecioRepository.obtenerOfertasPorProductoIds(List.of(60L))).thenReturn(ofertas);
 
-        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios(null, null, null, PageRequest.of(0, 12));
+        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios(null, null, null, null, PageRequest.of(0, 12));
 
         assertNotNull(resultado);
         assertEquals(1, resultado.getContent().size(), "Debe retornar una única tarjeta por producto maestro");
@@ -105,32 +105,32 @@ class ProductoServiceBuscarConPreciosTest {
     @Test
     void buscarConPrecios_ordenPrecioAscendente_debeUsarMetodoPrecioAsc() {
         Page<Producto> productosPage = new PageImpl<>(List.of(productoMaestro), PageRequest.of(0, 12), 1);
-        when(productoRepository.buscarProductosMaestrosPrecioAsc(eq("picadillo"), isNull(), isNull(), any(Pageable.class)))
+        when(productoRepository.buscarProductosMaestrosPrecioAsc(eq("picadillo"), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(productosPage);
         when(historialPrecioRepository.obtenerOfertasPorProductoIds(anyList())).thenReturn(List.of());
 
         Pageable pageableAsc = PageRequest.of(0, 12, Sort.by(Sort.Direction.ASC, "precio"));
-        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios("picadillo", null, null, pageableAsc);
+        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios("picadillo", null, null, null, pageableAsc);
 
         assertNotNull(resultado);
-        verify(productoRepository).buscarProductosMaestrosPrecioAsc(eq("picadillo"), isNull(), isNull(), any(Pageable.class));
-        verify(productoRepository, never()).buscarProductosMaestrosPrecioDesc(any(), any(), any(), any());
-        verify(productoRepository, never()).buscarProductosMaestrosPorDefecto(any(), any(), any(), any());
+        verify(productoRepository).buscarProductosMaestrosPrecioAsc(eq("picadillo"), isNull(), isNull(), isNull(), any(Pageable.class));
+        verify(productoRepository, never()).buscarProductosMaestrosPrecioDesc(any(), any(), any(), any(), any());
+        verify(productoRepository, never()).buscarProductosMaestrosPorDefecto(any(), any(), any(), any(), any());
     }
 
     @Test
     void buscarConPrecios_ordenPrecioDescendente_debeUsarMetodoPrecioDesc() {
         Page<Producto> productosPage = new PageImpl<>(List.of(productoMaestro), PageRequest.of(0, 12), 1);
-        when(productoRepository.buscarProductosMaestrosPrecioDesc(isNull(), isNull(), isNull(), any(Pageable.class)))
+        when(productoRepository.buscarProductosMaestrosPrecioDesc(isNull(), isNull(), isNull(), isNull(), any(Pageable.class)))
                 .thenReturn(productosPage);
         when(historialPrecioRepository.obtenerOfertasPorProductoIds(anyList())).thenReturn(List.of());
 
         Pageable pageableDesc = PageRequest.of(0, 12, Sort.by(Sort.Direction.DESC, "precio"));
-        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios(null, null, null, pageableDesc);
+        Page<ProductoBusquedaDto> resultado = productoService.buscarConPrecios(null, null, null, null, pageableDesc);
 
         assertNotNull(resultado);
-        verify(productoRepository).buscarProductosMaestrosPrecioDesc(isNull(), isNull(), isNull(), any(Pageable.class));
-        verify(productoRepository, never()).buscarProductosMaestrosPrecioAsc(any(), any(), any(), any());
-        verify(productoRepository, never()).buscarProductosMaestrosPorDefecto(any(), any(), any(), any());
+        verify(productoRepository).buscarProductosMaestrosPrecioDesc(isNull(), isNull(), isNull(), isNull(), any(Pageable.class));
+        verify(productoRepository, never()).buscarProductosMaestrosPrecioAsc(any(), any(), any(), any(), any());
+        verify(productoRepository, never()).buscarProductosMaestrosPorDefecto(any(), any(), any(), any(), any());
     }
 }
