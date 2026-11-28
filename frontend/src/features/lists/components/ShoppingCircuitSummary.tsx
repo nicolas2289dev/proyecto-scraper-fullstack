@@ -21,8 +21,6 @@ export const ShoppingCircuitSummary: React.FC<ShoppingCircuitSummaryProps> = ({
   totalMasCaro,
   hojaDeRuta = [],
   orderedStops,
-  totalDistanceKm,
-  totalDurationMin,
   onOpenMapModal,
 }) => {
   const storesToRender =
