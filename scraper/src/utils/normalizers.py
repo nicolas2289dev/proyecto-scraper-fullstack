@@ -1,5 +1,6 @@
 import re
 import logging
+import unicodedata
 from typing import Optional, Dict
 
 logger = logging.getLogger(__name__)
@@ -9,15 +10,21 @@ _STORE_ALIASES = {
     "comodin en casa": "Comodín en Casa",
     "comodinencasa": "Comodín en Casa",
     "comodinencasa.com.ar": "Comodín en Casa",
+    "changomas": "ChangoMás",
+    "chango mas": "ChangoMás",
+    "masonline": "ChangoMás",
+    "masonline com ar": "ChangoMás",
+    "mas online": "ChangoMás",
 }
 
 
 def normalize_store_name(name: Optional[str]) -> str:
-    """Normaliza nombres de supermercado y unifica aliases como Comodín/Comodín en Casa."""
+    """Normaliza nombres de supermercado y unifica aliases conocidos."""
     if not name:
         return ""
 
-    value = name.strip().lower()
+    value = unicodedata.normalize("NFD", name.strip().lower())
+    value = "".join(ch for ch in value if unicodedata.category(ch) != "Mn")
     value = re.sub(r"[^a-z0-9]+", " ", value)
     value = re.sub(r"\s+", " ", value).strip()
 

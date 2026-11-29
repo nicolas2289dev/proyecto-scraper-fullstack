@@ -2,6 +2,7 @@ import logging
 from typing import Optional
 from urllib.parse import urlparse
 
+from .changomas_scraper import ChangoMasScraper
 from .comodinencasa_scraper import ComodinEncasaScraper
 from .dia_scraper import DiaScraper
 from .vea_scraper import VeaScraper
@@ -22,6 +23,7 @@ class ScraperFactory:
         "vea.com.ar": VeaScraper,
         "diaonline.supermercadosdia.com.ar": DiaScraper,
         "supermercadosdia.com.ar": DiaScraper,
+        "masonline.com.ar": ChangoMasScraper,
     }
 
     @staticmethod

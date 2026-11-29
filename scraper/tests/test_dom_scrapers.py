@@ -1,9 +1,12 @@
 """Tests unitarios para los parsers HTML/DOM de cada supermercado (sin red)."""
 import unittest
 
+from src.scrapers.changomas_scraper import ChangoMasScraper
 from src.scrapers.comodinencasa_scraper import ComodinEncasaScraper
 from src.scrapers.dia_scraper import DiaScraper
+from src.scrapers.scraper_factory import ScraperFactory
 from src.scrapers.vea_scraper import VeaScraper
+from src.utils.normalizers import normalize_store_name
 
 
 def _html_json_ld(titulo: str, precio: float, disponibilidad: str = "https://schema.org/InStock") -> str:
@@ -51,6 +54,7 @@ class DomScrapersParseTest(unittest.TestCase):
         (ComodinEncasaScraper, "Comodín en Casa"),
         (DiaScraper, "Día Online"),
         (VeaScraper, "Vea"),
+        (ChangoMasScraper, "ChangoMás"),
     ]
 
     def test_extrae_desde_json_ld_priorizando_low_price(self):
@@ -96,6 +100,17 @@ class DomScrapersParseTest(unittest.TestCase):
                 res = scraper.parse("<html><body></body></html>")
                 self.assertIsNone(res["precio"])
                 self.assertIsNone(res["nombre"])
+
+    def test_changomas_factory_url_busqueda_y_alias(self):
+        scraper = ScraperFactory.get_scraper("https://www.masonline.com.ar/")
+        self.assertIsInstance(scraper, ChangoMasScraper)
+        self.assertEqual("ChangoMás", scraper.get_store_name())
+        self.assertEqual(
+            "https://www.masonline.com.ar/arroz?_q=arroz&map=ft",
+            scraper.get_search_url("https://www.masonline.com.ar/", "arroz"),
+        )
+        self.assertEqual("ChangoMás", normalize_store_name("chango mas"))
+        self.assertEqual("ChangoMás", normalize_store_name("masonline.com.ar"))
 
 
 if __name__ == "__main__":
