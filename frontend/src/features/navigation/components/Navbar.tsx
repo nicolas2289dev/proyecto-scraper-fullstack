@@ -126,6 +126,18 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 className="navbar-super-badge"
+                onClick={() => setSelectedSupermarket('changomas')}
+                title="Ver información de Supermercado ChangoMás"
+              >
+                <img
+                  src="/icons/icon-changomas.png"
+                  alt="ChangoMás"
+                  className="navbar-super-img"
+                />
+              </button>
+              <button
+                type="button"
+                className="navbar-super-badge"
                 onClick={() => setSelectedSupermarket('comodin')}
                 title="Ver información de Comodín en Casa"
               >

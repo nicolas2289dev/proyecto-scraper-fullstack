@@ -35,5 +35,19 @@ export function getSupermarketLogo(nombre?: string): SupermarketMeta | null {
     };
   }
 
+  if (
+    n.includes('changomas') ||
+    n.includes('chango mas') ||
+    n.includes('chango más') ||
+    n.includes('changomás') ||
+    n.includes('masonline')
+  ) {
+    return {
+      name: 'ChangoMás',
+      logoUrl: '/icons/icon-changomas.png',
+      alt: 'Supermercado ChangoMás',
+    };
+  }
+
   return null;
 }

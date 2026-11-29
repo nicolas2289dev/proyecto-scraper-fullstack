@@ -388,6 +388,7 @@
   max-width: 58px;
   object-fit: contain;
   display: block;
+  border-radius: 5px;
 }
 
 [data-theme='dark'] .product-super-badge.product-super-badge-logo,
@@ -489,6 +490,7 @@
   max-width: 26px;
   object-fit: contain;
   display: inline-block;
+  border-radius: 5px;
 }
 
 .product-footer {

@@ -6,6 +6,33 @@ export interface HeroBannerProps {
   className?: string;
 }
 
+const HERO_STORES = [
+  {
+    key: 'changomas',
+    title: 'Supermercado ChangoMás',
+    src: '/icons/icon-changomas.png',
+    alt: 'ChangoMás',
+  },
+  {
+    key: 'comodin',
+    title: 'Supermercado Comodín',
+    src: '/icons/icon-comodin.png',
+    alt: 'Comodín',
+  },
+  {
+    key: 'dia',
+    title: 'Supermercado Día',
+    src: '/icons/icon-dia.png',
+    alt: 'Día',
+  },
+  {
+    key: 'vea',
+    title: 'Supermercado Vea',
+    src: '/icons/icon-vea-removebg-preview.png',
+    alt: 'Vea',
+  },
+] as const;
+
 export const HeroBanner: React.FC<HeroBannerProps> = ({ className = '' }) => {
   return (
     <section className={`hero-banner ${className}`.trim()} aria-label="Banner de bienvenida y ahorro">
@@ -26,27 +53,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ className = '' }) => {
 
         <div className="hero-stores-row">
           <span className="hero-stores-label">Comparando en:</span>
-          <div className="hero-store-pill" title="Supermercado Comodín">
-            <img
-              src="/icons/icon-comodin.png"
-              alt="Comodín"
-              className="hero-store-logo"
-            />
-          </div>
-          <div className="hero-store-pill" title="Supermercado Día">
-            <img
-              src="/icons/icon-dia.png"
-              alt="Día"
-              className="hero-store-logo"
-            />
-          </div>
-          <div className="hero-store-pill" title="Supermercado Vea">
-            <img
-              src="/icons/icon-vea-removebg-preview.png"
-              alt="Vea"
-              className="hero-store-logo"
-            />
-          </div>
+          {HERO_STORES.map((store) => (
+            <div key={store.key} className="hero-store-pill" title={store.title}>
+              <img
+                src={store.src}
+                alt={store.alt}
+                className={`hero-store-logo hero-store-logo--${store.key}`}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

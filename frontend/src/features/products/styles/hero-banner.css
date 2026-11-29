@@ -129,8 +129,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 27px;
-  padding: 0.35rem 0.85rem;
+  width: 76px;
+  height: 28px;
+  padding: 0 8px;
   border-radius: 7px;
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.08);
@@ -153,11 +154,34 @@
 }
 
 .hero-store-logo {
-  height: 24px;
-  max-width: 65px;
+  max-height: 20px;
+  max-width: 100%;
   width: auto;
+  height: auto;
   object-fit: contain;
   display: block;
+  border-radius: 5px;
+}
+
+.hero-store-logo--changomas {
+  max-width: 56px;
+}
+
+/* Compensa que icon-comodin ocupa 100% del lienzo con bloque sólido */
+.hero-store-logo--comodin {
+  max-height: 14px;
+  max-width: 46px;
+}
+
+/* Compensa el margen transparente incorporado en icon-dia.png */
+.hero-store-logo--dia {
+  height: 25px;
+  max-height: 25px;
+}
+
+.hero-store-logo--vea {
+  height: 20px;
+  max-height: 20px;
 }
 
 /* --- Right Visual Column --- */

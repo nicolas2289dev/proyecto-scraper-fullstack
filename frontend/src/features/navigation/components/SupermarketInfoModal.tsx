@@ -43,6 +43,17 @@ const SUPERMARKETS_INFO: Record<string, SupermarketInfo> = {
     promotions: 'Días Vea Ahorro, descuentos con Tarjeta Cencosud y ofertas por volumen.',
     website: 'https://www.vea.com.ar',
   },
+  changomas: {
+    id: 'changomas',
+    name: 'ChangoMás',
+    logo: '/icons/icon-changomas.png',
+    description:
+      'Cadena nacional de hipermercados y supermercados de GDN Argentina con amplia variedad de alimentos, bazar y tienda online MásOnline.',
+    hours: 'Lunes a Domingos: 08:00 - 22:00 hs (San Pedro: Domingos hasta 14:00 hs)',
+    branches: 'San Salvador de Jujuy (Av. Perón y Riobamba), San Pedro de Jujuy (San Gabriel 712)',
+    promotions: 'Precios Insuperables, Club MásOnline, cuotas sin interés y descuentos bancarios semanales.',
+    website: 'https://www.masonline.com.ar',
+  },
 };
 
 interface SupermarketInfoModalProps {
@@ -63,7 +74,9 @@ export const SupermarketInfoModal: React.FC<SupermarketInfoModalProps> = ({
       <div className="super-modal-card" onClick={(e) => e.stopPropagation()}>
         <div className="super-modal-header">
           <div className="super-modal-brand">
-            <img src={info.logo} alt={info.name} className="super-modal-logo" />
+            <div className="super-modal-logo-wrap">
+              <img src={info.logo} alt={info.name} className="super-modal-logo" />
+            </div>
             <div>
               <h3 className="super-modal-title">{info.name}</h3>
               <span className="super-modal-badge">Cadena Asociada</span>

@@ -68,20 +68,34 @@ export const SupermarketBadge: React.FC<SupermarketBadgeProps> = ({ name, size =
   // Supermercados con logotipo oficial en assets
   if (meta?.logoUrl) {
     return (
-      <img
-        src={meta.logoUrl}
-        alt={meta.alt}
+      <div
         className="opt-supermarket-badge"
         style={{
           width: size,
           height: size,
           borderRadius: '50%',
-          objectFit: 'contain',
           backgroundColor: '#ffffff',
           padding: '2px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           flexShrink: 0,
+          overflow: 'hidden',
         }}
-      />
+        title={meta.alt}
+      >
+        <img
+          src={meta.logoUrl}
+          alt={meta.alt}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            borderRadius: '5px',
+            display: 'block',
+          }}
+        />
+      </div>
     );
   }
 

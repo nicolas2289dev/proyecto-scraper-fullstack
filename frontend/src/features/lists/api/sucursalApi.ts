@@ -222,6 +222,28 @@ export const FALLBACK_SUCURSALES_JUJUY: Sucursal[] = [
     latitud: -24.2338,
     longitud: -64.8649,
   },
+
+  // ChangoMás
+  {
+    id: 401,
+    supermercadoId: 4,
+    supermercadoNombre: 'ChangoMás',
+    nombreSucursal: 'ChangoMás Jujuy (Av. Perón)',
+    direccion: 'Riobamba e/ Colectora RN 9 y Av. Perón',
+    ciudad: 'San Salvador de Jujuy',
+    latitud: -24.210678,
+    longitud: -65.288491,
+  },
+  {
+    id: 402,
+    supermercadoId: 4,
+    supermercadoNombre: 'ChangoMás',
+    nombreSucursal: 'ChangoMás San Pedro',
+    direccion: 'San Gabriel 712',
+    ciudad: 'San Pedro de Jujuy',
+    latitud: -24.225052,
+    longitud: -64.86092,
+  },
 ];
 
 let cachedSucursales: Sucursal[] | null = null;

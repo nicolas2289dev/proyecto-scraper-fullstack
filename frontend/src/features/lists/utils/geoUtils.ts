@@ -28,6 +28,13 @@ export function normalizeBrandKey(name: string): string {
   if (clean.includes('comodin')) return 'comodin';
   if (clean.includes('dia')) return 'dia';
   if (clean.includes('vea')) return 'vea';
+  if (
+    clean.includes('changomas') ||
+    clean.includes('chango mas') ||
+    clean.includes('masonline')
+  ) {
+    return 'changomas';
+  }
   if (clean.includes('jumbo')) return 'jumbo';
   if (clean.includes('carrefour')) return 'carrefour';
   return clean;

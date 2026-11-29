@@ -185,6 +185,7 @@
   max-width: 30px;
   object-fit: contain;
   flex-shrink: 0;
+  border-radius: 5px;
 }
 
 .live-list-item-store-name {
