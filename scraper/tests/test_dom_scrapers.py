@@ -1,6 +1,7 @@
 """Tests unitarios para los parsers HTML/DOM de cada supermercado (sin red)."""
 import unittest
 
+from src.scrapers.carrefour_scraper import CarrefourScraper
 from src.scrapers.changomas_scraper import ChangoMasScraper
 from src.scrapers.comodinencasa_scraper import ComodinEncasaScraper
 from src.scrapers.dia_scraper import DiaScraper
@@ -48,13 +49,14 @@ def _html_css_dom(titulo: str, precio_texto: str, img_url: str) -> str:
 
 
 class DomScrapersParseTest(unittest.TestCase):
-    """Valida la extracción HTML (JSON-LD y selectores CSS) en los tres scrapers."""
+    """Valida la extracción HTML (JSON-LD y selectores CSS) en los scrapers configurados."""
 
     SCRAPERS = [
         (ComodinEncasaScraper, "Comodín en Casa"),
         (DiaScraper, "Día Online"),
         (VeaScraper, "Vea"),
         (ChangoMasScraper, "ChangoMás"),
+        (CarrefourScraper, "Carrefour"),
     ]
 
     def test_extrae_desde_json_ld_priorizando_low_price(self):
@@ -111,6 +113,18 @@ class DomScrapersParseTest(unittest.TestCase):
         )
         self.assertEqual("ChangoMás", normalize_store_name("chango mas"))
         self.assertEqual("ChangoMás", normalize_store_name("masonline.com.ar"))
+
+    def test_carrefour_factory_url_busqueda_y_alias(self):
+        scraper = ScraperFactory.get_scraper("https://www.carrefour.com.ar/")
+        self.assertIsInstance(scraper, CarrefourScraper)
+        self.assertEqual("Carrefour", scraper.get_store_name())
+        self.assertEqual(
+            "https://www.carrefour.com.ar/fideos?_q=fideos&fuzzy=0&map=ft&operator=and",
+            scraper.get_search_url("https://www.carrefour.com.ar/", "fideos"),
+        )
+        self.assertEqual("Carrefour", normalize_store_name("Carrefour Maxi"))
+        self.assertEqual("Carrefour", normalize_store_name("Carrefour Market"))
+        self.assertEqual("Carrefour", normalize_store_name("carrefour.com.ar"))
 
 
 if __name__ == "__main__":

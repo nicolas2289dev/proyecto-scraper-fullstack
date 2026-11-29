@@ -1,6 +1,6 @@
 """
 Utilidades para consumir la API pública de catálogo de VTEX
-(``/api/catalog_system/pub/products/search``), usada por Comodín en Casa, Día, Vea y ChangoMás.
+(``/api/catalog_system/pub/products/search``), usada por Comodín en Casa, Día, Vea, ChangoMás y Carrefour.
 
 A diferencia del scraping del DOM, esta API entrega de forma estructurada la marca
 (``brand``), el código de barras (``ean``), el precio de venta y la disponibilidad.

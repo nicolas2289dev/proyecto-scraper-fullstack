@@ -15,6 +15,11 @@ _STORE_ALIASES = {
     "masonline": "ChangoMás",
     "masonline com ar": "ChangoMás",
     "mas online": "ChangoMás",
+    "carrefour": "Carrefour",
+    "carrefour maxi": "Carrefour",
+    "carrefour market": "Carrefour",
+    "carrefour com ar": "Carrefour",
+    "carrefour ar": "Carrefour",
 }
 
 
