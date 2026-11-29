@@ -161,10 +161,14 @@
 }
 
 .results-summary {
-  color: #94a3b8;
+  color: #c2cddd;
   font-size: 0.95rem;
   font-weight: 500;
   margin: 0;
+}
+
+[data-theme='light'] .results-summary {
+  color: #373c44;;
 }
 
 .results-summary strong {

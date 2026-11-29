@@ -8,7 +8,7 @@ interface NavbarSearchProps {
 }
 
 export const NavbarSearch: React.FC<NavbarSearchProps> = ({
-  placeholder = 'Buscar por producto o marca... (ej: arroz, aceite)',
+  placeholder = 'Buscar por producto o marca... (ej: arrozo)',
   className = '',
 }) => {
   const [searchParams, setSearchParams] = useSearchParams();
