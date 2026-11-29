@@ -26,8 +26,9 @@ public final class SupermercadoNameNormalizer {
 
     public static String canonicalize(String value) {
         String normalized = normalize(value);
-        if (normalized.startsWith("comodin")) {
-            return "Comodín en Casa";
+        String canonical = resolveCanonicalName(normalized);
+        if (canonical != null) {
+            return canonical;
         }
         if (normalized.isBlank()) {
             return "";
@@ -47,10 +48,21 @@ public final class SupermercadoNameNormalizer {
             return true;
         }
 
-        if (normalizedLeft.startsWith("comodin") && normalizedRight.startsWith("comodin")) {
-            return true;
-        }
+        String canonicalLeft = resolveCanonicalName(normalizedLeft);
+        String canonicalRight = resolveCanonicalName(normalizedRight);
+        return canonicalLeft != null && canonicalLeft.equals(canonicalRight);
+    }
 
-        return false;
+    private static String resolveCanonicalName(String normalized) {
+        if (normalized.startsWith("comodin")) {
+            return "Comodín en Casa";
+        }
+        if (normalized.contains("changomas")
+                || normalized.equals("chango mas")
+                || normalized.contains("masonline")
+                || normalized.contains("mas online")) {
+            return "ChangoMás";
+        }
+        return null;
     }
 }

@@ -57,9 +57,10 @@ public class DataInitializer implements CommandLineRunner {
         Supermercado comodin = initSupermercado("Comodín en Casa", "https://www.comodinencasa.com.ar");
         Supermercado dia = initSupermercado("Día", "https://diaonline.supermercadosdia.com.ar");
         Supermercado vea = initSupermercado("Vea", "https://www.vea.com.ar");
+        Supermercado changomas = initSupermercado("ChangoMás", "https://www.masonline.com.ar");
 
         // 3. Inicializar sucursales geolocalizadas de Jujuy si no existen
-        initSucursalesJujuy(comodin, dia, vea);
+        initSucursalesJujuy(comodin, dia, vea, changomas);
 
         // 4. Inicializar usuario admin de prueba si no existe
         initUsuario(
@@ -103,7 +104,7 @@ public class DataInitializer implements CommandLineRunner {
         return existing.get();
     }
 
-    private void initSucursalesJujuy(Supermercado comodin, Supermercado dia, Supermercado vea) {
+    private void initSucursalesJujuy(Supermercado comodin, Supermercado dia, Supermercado vea, Supermercado changomas) {
         // Sucursales Comodín
         initSucursal(comodin, "Comodín Sucursal Alberdi (Centro)", "Alberdi 164", "San Salvador de Jujuy", -24.1879, -65.3061);
         initSucursal(comodin, "Comodín Sucursal Éxodo", "Av. El Éxodo 561", "San Salvador de Jujuy", -24.1912, -65.3045);
@@ -130,6 +131,10 @@ public class DataInitializer implements CommandLineRunner {
         initSucursal(vea, "Vea Belgrano Centro", "Av. Gral. Belgrano 980", "San Salvador de Jujuy", -24.1851, -65.3048);
         initSucursal(vea, "Vea Chijra", "Av. Gral. Mosconi 245", "San Salvador de Jujuy", -24.1755, -65.2862);
         initSucursal(vea, "Vea San Pedro Centro", "Av. Siria 164", "San Pedro de Jujuy", -24.2338, -64.8649);
+
+        // Sucursales ChangoMás
+        initSucursal(changomas, "ChangoMás Jujuy (Av. Perón)", "Riobamba e/ Colectora RN 9 y Av. Perón", "San Salvador de Jujuy", -24.210678, -65.288491);
+        initSucursal(changomas, "ChangoMás San Pedro", "San Gabriel 712", "San Pedro de Jujuy", -24.225052, -64.860920);
     }
 
     private void initSucursal(Supermercado supermercado, String nombreSucursal, String direccion, String ciudad, Double latitud, Double longitud) {
