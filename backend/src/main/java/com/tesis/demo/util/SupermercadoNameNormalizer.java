@@ -63,6 +63,9 @@ public final class SupermercadoNameNormalizer {
                 || normalized.contains("mas online")) {
             return "ChangoMás";
         }
+        if (normalized.contains("carrefour")) {
+            return "Carrefour";
+        }
         return null;
     }
 }

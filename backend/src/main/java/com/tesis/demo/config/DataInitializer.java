@@ -58,9 +58,10 @@ public class DataInitializer implements CommandLineRunner {
         Supermercado dia = initSupermercado("Día", "https://diaonline.supermercadosdia.com.ar");
         Supermercado vea = initSupermercado("Vea", "https://www.vea.com.ar");
         Supermercado changomas = initSupermercado("ChangoMás", "https://www.masonline.com.ar");
+        Supermercado carrefour = initSupermercado("Carrefour", "https://www.carrefour.com.ar");
 
         // 3. Inicializar sucursales geolocalizadas de Jujuy si no existen
-        initSucursalesJujuy(comodin, dia, vea, changomas);
+        initSucursalesJujuy(comodin, dia, vea, changomas, carrefour);
 
         // 4. Inicializar usuario admin de prueba si no existe
         initUsuario(
@@ -104,7 +105,7 @@ public class DataInitializer implements CommandLineRunner {
         return existing.get();
     }
 
-    private void initSucursalesJujuy(Supermercado comodin, Supermercado dia, Supermercado vea, Supermercado changomas) {
+    private void initSucursalesJujuy(Supermercado comodin, Supermercado dia, Supermercado vea, Supermercado changomas, Supermercado carrefour) {
         // Sucursales Comodín
         initSucursal(comodin, "Comodín Sucursal Alberdi (Centro)", "Alberdi 164", "San Salvador de Jujuy", -24.1879, -65.3061);
         initSucursal(comodin, "Comodín Sucursal Éxodo", "Av. El Éxodo 561", "San Salvador de Jujuy", -24.1912, -65.3045);
@@ -135,6 +136,10 @@ public class DataInitializer implements CommandLineRunner {
         // Sucursales ChangoMás
         initSucursal(changomas, "ChangoMás Jujuy (Av. Perón)", "Riobamba e/ Colectora RN 9 y Av. Perón", "San Salvador de Jujuy", -24.210678, -65.288491);
         initSucursal(changomas, "ChangoMás San Pedro", "San Gabriel 712", "San Pedro de Jujuy", -24.225052, -64.860920);
+
+        // Sucursales Carrefour
+        initSucursal(carrefour, "Carrefour Maxi Jujuy Ruta 9", "Ejército del Norte 1545", "San Salvador de Jujuy", -24.1988754, -65.3117042);
+        initSucursal(carrefour, "Carrefour Market 19 de Abril", "Av. 19 de Abril 151", "San Salvador de Jujuy", -24.18892, -65.3045);
     }
 
     private void initSucursal(Supermercado supermercado, String nombreSucursal, String direccion, String ciudad, Double latitud, Double longitud) {
