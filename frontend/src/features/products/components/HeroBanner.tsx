@@ -1,43 +1,11 @@
 import React from 'react';
 import { Sparkles } from 'lucide-react';
+import { ORDERED_SUPERMARKETS } from '@/shared/constants';
 import '../styles/hero-banner.css';
 
 export interface HeroBannerProps {
   className?: string;
 }
-
-const HERO_STORES = [
-  {
-    key: 'carrefour',
-    title: 'Supermercado Carrefour',
-    src: '/icons/icon-carrefour.png',
-    alt: 'Carrefour',
-  },
-  {
-    key: 'changomas',
-    title: 'Supermercado ChangoMás',
-    src: '/icons/icon-changomas.png',
-    alt: 'ChangoMás',
-  },
-  {
-    key: 'comodin',
-    title: 'Supermercado Comodín',
-    src: '/icons/icon-comodin.png',
-    alt: 'Comodín',
-  },
-  {
-    key: 'dia',
-    title: 'Supermercado Día',
-    src: '/icons/icon-dia.png',
-    alt: 'Día',
-  },
-  {
-    key: 'vea',
-    title: 'Supermercado Vea',
-    src: '/icons/icon-vea-removebg-preview.png',
-    alt: 'Vea',
-  },
-] as const;
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ className = '' }) => {
   return (
@@ -59,10 +27,10 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ className = '' }) => {
 
         <div className="hero-stores-row">
           <span className="hero-stores-label">Comparando en:</span>
-          {HERO_STORES.map((store) => (
-            <div key={store.key} className="hero-store-pill" title={store.title}>
+          {ORDERED_SUPERMARKETS.map((store) => (
+            <div key={store.key} className="hero-store-pill" title={store.heroTitle}>
               <img
-                src={store.src}
+                src={store.logoSrc}
                 alt={store.alt}
                 className={`hero-store-logo hero-store-logo--${store.key}`}
               />

@@ -1,22 +1,8 @@
 import React, { useMemo } from 'react';
 import { Store, Check } from 'lucide-react';
 import type { Supermercado } from '@/shared/types';
+import { sortSupermarketsByDisplayOrder } from '@/shared/constants';
 import { FilterAccordion } from './FilterAccordion';
-
-const SUPERMARKET_DISPLAY_ORDER = ['carrefour', 'changomas', 'comodin', 'dia', 'vea'];
-
-function getSupermarketOrderIndex(nombre: string): number {
-  const normalized = nombre
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/\s+/g, '');
-
-  const index = SUPERMARKET_DISPLAY_ORDER.findIndex((key) =>
-    normalized.includes(key)
-  );
-  return index === -1 ? SUPERMARKET_DISPLAY_ORDER.length : index;
-}
 
 interface SupermarketFilterSectionProps {
   supermarkets: Supermercado[];
@@ -31,14 +17,10 @@ export const SupermarketFilterSection: React.FC<SupermarketFilterSectionProps> =
 }) => {
   const activeCount = selectedSupermarketId !== 'all' ? 1 : 0;
 
-  const orderedSupermarkets = useMemo(() => {
-    return [...supermarkets].sort((a, b) => {
-      const orderDiff =
-        getSupermarketOrderIndex(a.nombre) - getSupermarketOrderIndex(b.nombre);
-      if (orderDiff !== 0) return orderDiff;
-      return a.nombre.localeCompare(b.nombre, 'es');
-    });
-  }, [supermarkets]);
+  const orderedSupermarkets = useMemo(
+    () => sortSupermarketsByDisplayOrder(supermarkets),
+    [supermarkets]
+  );
 
   return (
     <FilterAccordion

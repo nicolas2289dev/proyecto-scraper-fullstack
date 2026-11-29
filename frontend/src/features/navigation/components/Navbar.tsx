@@ -3,44 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag } from 'lucide-react';
 import { useAuthStore, isAdmin } from '@/features/auth';
 import { listaApi } from '@/features/lists/api/listaApi';
+import { ORDERED_SUPERMARKETS } from '@/shared/constants';
 import CartBrandIcon from './CartBrandIcon';
 import NavbarSearch from './NavbarSearch';
 import SupermarketInfoModal from './SupermarketInfoModal';
 import UserDropdownMenu from './UserDropdownMenu';
 import '../styles/navbar.css';
-
-const NAVBAR_SUPERMARKETS = [
-  {
-    id: 'carrefour',
-    title: 'Ver información de Supermercado Carrefour',
-    src: '/icons/icon-carrefour.png',
-    alt: 'Carrefour',
-  },
-  {
-    id: 'changomas',
-    title: 'Ver información de Supermercado ChangoMás',
-    src: '/icons/icon-changomas.png',
-    alt: 'ChangoMás',
-  },
-  {
-    id: 'comodin',
-    title: 'Ver información de Comodín en Casa',
-    src: '/icons/icon-comodin.png',
-    alt: 'Comodín',
-  },
-  {
-    id: 'dia',
-    title: 'Ver información de Supermercados Día',
-    src: '/icons/icon-dia.png',
-    alt: 'Día',
-  },
-  {
-    id: 'vea',
-    title: 'Ver información de Supermercados Vea',
-    src: '/icons/icon-vea-removebg-preview.png',
-    alt: 'Vea',
-  },
-] as const;
 
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
@@ -156,16 +124,16 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="navbar-supermarkets-shortcuts" aria-label="Supermercados disponibles">
-              {NAVBAR_SUPERMARKETS.map((supermarket) => (
+              {ORDERED_SUPERMARKETS.map((supermarket) => (
                 <button
-                  key={supermarket.id}
+                  key={supermarket.key}
                   type="button"
                   className="navbar-super-badge"
-                  onClick={() => setSelectedSupermarket(supermarket.id)}
-                  title={supermarket.title}
+                  onClick={() => setSelectedSupermarket(supermarket.key)}
+                  title={supermarket.navbarTitle}
                 >
                   <img
-                    src={supermarket.src}
+                    src={supermarket.logoSrc}
                     alt={supermarket.alt}
                     className="navbar-super-img"
                   />
