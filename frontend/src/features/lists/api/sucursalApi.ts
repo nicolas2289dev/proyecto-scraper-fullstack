@@ -244,6 +244,28 @@ export const FALLBACK_SUCURSALES_JUJUY: Sucursal[] = [
     latitud: -24.225052,
     longitud: -64.86092,
   },
+
+  // Carrefour
+  {
+    id: 501,
+    supermercadoId: 5,
+    supermercadoNombre: 'Carrefour',
+    nombreSucursal: 'Carrefour Maxi Jujuy Ruta 9',
+    direccion: 'Ejército del Norte 1545',
+    ciudad: 'San Salvador de Jujuy',
+    latitud: -24.1988754,
+    longitud: -65.3117042,
+  },
+  {
+    id: 502,
+    supermercadoId: 5,
+    supermercadoNombre: 'Carrefour',
+    nombreSucursal: 'Carrefour Market 19 de Abril',
+    direccion: 'Av. 19 de Abril 151',
+    ciudad: 'San Salvador de Jujuy',
+    latitud: -24.18892,
+    longitud: -65.3045,
+  },
 ];
 
 let cachedSucursales: Sucursal[] | null = null;

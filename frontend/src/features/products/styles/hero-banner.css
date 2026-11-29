@@ -173,10 +173,13 @@
   max-width: 46px;
 }
 
-/* Compensa el margen transparente incorporado en icon-dia.png */
 .hero-store-logo--dia {
-  height: 25px;
-  max-height: 25px;
+  height: 23px;
+  max-height: 23px;
+}
+
+.hero-store-logo--carrefour {
+  max-width: 58px;
 }
 
 .hero-store-logo--vea {

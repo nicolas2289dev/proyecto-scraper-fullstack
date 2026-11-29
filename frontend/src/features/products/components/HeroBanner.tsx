@@ -8,6 +8,12 @@ export interface HeroBannerProps {
 
 const HERO_STORES = [
   {
+    key: 'carrefour',
+    title: 'Supermercado Carrefour',
+    src: '/icons/icon-carrefour.png',
+    alt: 'Carrefour',
+  },
+  {
     key: 'changomas',
     title: 'Supermercado ChangoMás',
     src: '/icons/icon-changomas.png',

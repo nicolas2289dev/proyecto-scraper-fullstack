@@ -9,6 +9,39 @@ import SupermarketInfoModal from './SupermarketInfoModal';
 import UserDropdownMenu from './UserDropdownMenu';
 import '../styles/navbar.css';
 
+const NAVBAR_SUPERMARKETS = [
+  {
+    id: 'carrefour',
+    title: 'Ver información de Supermercado Carrefour',
+    src: '/icons/icon-carrefour.png',
+    alt: 'Carrefour',
+  },
+  {
+    id: 'changomas',
+    title: 'Ver información de Supermercado ChangoMás',
+    src: '/icons/icon-changomas.png',
+    alt: 'ChangoMás',
+  },
+  {
+    id: 'comodin',
+    title: 'Ver información de Comodín en Casa',
+    src: '/icons/icon-comodin.png',
+    alt: 'Comodín',
+  },
+  {
+    id: 'dia',
+    title: 'Ver información de Supermercados Día',
+    src: '/icons/icon-dia.png',
+    alt: 'Día',
+  },
+  {
+    id: 'vea',
+    title: 'Ver información de Supermercados Vea',
+    src: '/icons/icon-vea-removebg-preview.png',
+    alt: 'Vea',
+  },
+] as const;
+
 export const Navbar: React.FC = () => {
   const navigate = useNavigate();
   const logout = useAuthStore((state) => state.logout);
@@ -123,54 +156,21 @@ export const Navbar: React.FC = () => {
             </div>
 
             <div className="navbar-supermarkets-shortcuts" aria-label="Supermercados disponibles">
-              <button
-                type="button"
-                className="navbar-super-badge"
-                onClick={() => setSelectedSupermarket('changomas')}
-                title="Ver información de Supermercado ChangoMás"
-              >
-                <img
-                  src="/icons/icon-changomas.png"
-                  alt="ChangoMás"
-                  className="navbar-super-img"
-                />
-              </button>
-              <button
-                type="button"
-                className="navbar-super-badge"
-                onClick={() => setSelectedSupermarket('comodin')}
-                title="Ver información de Comodín en Casa"
-              >
-                <img
-                  src="/icons/icon-comodin.png"
-                  alt="Comodín"
-                  className="navbar-super-img"
-                />
-              </button>
-              <button
-                type="button"
-                className="navbar-super-badge"
-                onClick={() => setSelectedSupermarket('dia')}
-                title="Ver información de Supermercados Día"
-              >
-                <img
-                  src="/icons/icon-dia.png"
-                  alt="Día"
-                  className="navbar-super-img"
-                />
-              </button>
-              <button
-                type="button"
-                className="navbar-super-badge"
-                onClick={() => setSelectedSupermarket('vea')}
-                title="Ver información de Supermercados Vea"
-              >
-                <img
-                  src="/icons/icon-vea-removebg-preview.png"
-                  alt="Vea"
-                  className="navbar-super-img"
-                />
-              </button>
+              {NAVBAR_SUPERMARKETS.map((supermarket) => (
+                <button
+                  key={supermarket.id}
+                  type="button"
+                  className="navbar-super-badge"
+                  onClick={() => setSelectedSupermarket(supermarket.id)}
+                  title={supermarket.title}
+                >
+                  <img
+                    src={supermarket.src}
+                    alt={supermarket.alt}
+                    className="navbar-super-img"
+                  />
+                </button>
+              ))}
             </div>
           </div>
 

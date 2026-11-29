@@ -54,6 +54,17 @@ const SUPERMARKETS_INFO: Record<string, SupermarketInfo> = {
     promotions: 'Precios Insuperables, Club MásOnline, cuotas sin interés y descuentos bancarios semanales.',
     website: 'https://www.masonline.com.ar',
   },
+  carrefour: {
+    id: 'carrefour',
+    name: 'Carrefour',
+    logo: '/icons/icon-carrefour.png',
+    description:
+      'Cadena internacional con formatos Maxi y Market en San Salvador de Jujuy, compra mayorista/minorista sin mínimo y tienda online nacional.',
+    hours: 'Lunes a Sábados: 07:00 - 21:00 hs | Domingos: 08:00 - 21:00 hs',
+    branches: 'San Salvador de Jujuy: Ejército del Norte 1545 (Carrefour Maxi) y Av. 19 de Abril 151 (Market)',
+    promotions: 'Precios Corajudos, descuentos Mi Carrefour, cuotas sin interés y promociones bancarias semanales.',
+    website: 'https://www.carrefour.com.ar',
+  },
 };
 
 interface SupermarketInfoModalProps {

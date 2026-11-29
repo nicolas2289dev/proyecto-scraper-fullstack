@@ -49,5 +49,13 @@ export function getSupermarketLogo(nombre?: string): SupermarketMeta | null {
     };
   }
 
+  if (n.includes('carrefour')) {
+    return {
+      name: 'Carrefour',
+      logoUrl: '/icons/icon-carrefour.png',
+      alt: 'Supermercado Carrefour',
+    };
+  }
+
   return null;
 }
